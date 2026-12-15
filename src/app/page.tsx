@@ -25,7 +25,46 @@ export default async function Home() {
         code: profileError.code,
         message: profileError.message,
       });
-    } else if (profile?.role === "merchant") {
+      return (
+        <main className="shell flex min-h-[70vh] items-center justify-center">
+          <section className="card max-w-xl p-6 text-center sm:p-8">
+            <h1 className="font-display text-2xl font-bold text-[#172b21]">
+              We couldn&apos;t verify your account
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#5e7366]">
+              To protect your shop dashboard, SnapBite couldn&apos;t confirm
+              whether this account is a Food Lover or a Shop / Cafe. Please sign
+              in again, or ask the administrator to check the profile permissions
+              and role setup.
+            </p>
+            <Link href="/login" className="btn mt-5">
+              Return to sign in
+            </Link>
+          </section>
+        </main>
+      );
+    }
+
+    if (!profile) {
+      return (
+        <main className="shell flex min-h-[70vh] items-center justify-center">
+          <section className="card max-w-xl p-6 text-center sm:p-8">
+            <h1 className="font-display text-2xl font-bold text-[#172b21]">
+              Your account is still being set up
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#5e7366]">
+              We couldn&apos;t find a SnapBite profile for this sign-in. Please
+              sign in again or contact support if this keeps happening.
+            </p>
+            <Link href="/login" className="btn mt-5">
+              Return to sign in
+            </Link>
+          </section>
+        </main>
+      );
+    }
+
+    if (profile.role === "merchant") {
       role = "merchant";
       redirect("/dashboard");
     }

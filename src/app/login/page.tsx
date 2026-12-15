@@ -49,7 +49,11 @@ export default function Login() {
     }
 
     if (mode === "up" && !result.data.session) {
-      setError("Check your email to confirm your account, then sign in.");
+      setError(
+        role === "merchant"
+          ? "Check your email to confirm your account. If this email already has an account, switch to Sign in, choose Shop / Cafe, and sign in with that account."
+          : "Check your email to confirm your account, then sign in."
+      );
       setBusy(false);
       return;
     }
@@ -63,7 +67,20 @@ export default function Login() {
 
     let destination = role === "merchant" ? "/dashboard" : "/";
     if (mode === "in") {
-      if (result.data.user?.user_metadata?.role === "merchant") {
+      if (role === "merchant") {
+        const { data: updatedUser, error: roleUpdateError } =
+          await s.auth.updateUser({ data: { role: "merchant" } });
+
+        if (roleUpdateError || !updatedUser.user) {
+          setError(
+            roleUpdateError?.message ??
+              "Could not activate merchant access. Please try signing in again."
+          );
+          setBusy(false);
+          return;
+        }
+        destination = "/dashboard";
+      } else if (result.data.user?.user_metadata?.role === "merchant") {
         destination = "/dashboard";
       } else {
         const { data: profile, error: profileError } = await s
@@ -158,67 +175,67 @@ export default function Login() {
 
           <form className="space-y-4" onSubmit={submit}>
             {mode === "up" && (
-              <>
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5e7366]">
-                    Full name
-                  </label>
-                  <div className="relative">
-                    <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5e7366]" />
-                    <input
-                      className="input pl-10"
-                      required
-                      placeholder="e.g. Maya Lin"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5e7366]">
+                  Full name
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5e7366]" />
+                  <input
+                    className="input pl-10"
+                    required
+                    placeholder="e.g. Maya Lin"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
                 </div>
-
-                <div>
-                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5e7366]">
-                    I want to join as
-                  </span>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setRole("customer")}
-                      className={`flex cursor-pointer flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left transition-all ${
-                        role === "customer"
-                          ? "border-[#16794c] bg-[#e9f9ef]"
-                          : "border-[#e3ece4] bg-white hover:border-[#c3dcc7]"
-                      }`}
-                    >
-                      <ShoppingBag className="h-5 w-5 text-[#16794c]" />
-                      <span className="text-sm font-extrabold text-[#172b21]">
-                        Food Lover
-                      </span>
-                      <span className="text-[11px] font-medium text-[#5e7366]">
-                        Rescue surplus bags
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRole("merchant")}
-                      className={`flex cursor-pointer flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left transition-all ${
-                        role === "merchant"
-                          ? "border-[#16794c] bg-[#e9f9ef]"
-                          : "border-[#e3ece4] bg-white hover:border-[#c3dcc7]"
-                      }`}
-                    >
-                      <Store className="h-5 w-5 text-[#ff7b54]" />
-                      <span className="text-sm font-extrabold text-[#172b21]">
-                        Shop / Cafe
-                      </span>
-                      <span className="text-[11px] font-medium text-[#5e7366]">
-                        List & sell surplus
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </>
+              </div>
             )}
+
+            <div>
+              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5e7366]">
+                {mode === "up" ? "I want to join as" : "I am signing in as"}
+              </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  aria-pressed={role === "customer"}
+                  onClick={() => setRole("customer")}
+                  className={`flex cursor-pointer flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left transition-all ${
+                    role === "customer"
+                      ? "border-[#16794c] bg-[#e9f9ef]"
+                      : "border-[#e3ece4] bg-white hover:border-[#c3dcc7]"
+                  }`}
+                >
+                  <ShoppingBag className="h-5 w-5 text-[#16794c]" />
+                  <span className="text-sm font-extrabold text-[#172b21]">
+                    Food Lover
+                  </span>
+                  <span className="text-[11px] font-medium text-[#5e7366]">
+                    Rescue surplus bags
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={role === "merchant"}
+                  onClick={() => setRole("merchant")}
+                  className={`flex cursor-pointer flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left transition-all ${
+                    role === "merchant"
+                      ? "border-[#16794c] bg-[#e9f9ef]"
+                      : "border-[#e3ece4] bg-white hover:border-[#c3dcc7]"
+                  }`}
+                >
+                  <Store className="h-5 w-5 text-[#ff7b54]" />
+                  <span className="text-sm font-extrabold text-[#172b21]">
+                    Shop / Cafe
+                  </span>
+                  <span className="text-[11px] font-medium text-[#5e7366]">
+                    List & sell surplus
+                  </span>
+                </button>
+              </div>
+            </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#5e7366]">

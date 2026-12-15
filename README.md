@@ -77,6 +77,7 @@ with check (
 ```
 
 In Authentication → URL Configuration, set Site URL to `http://localhost:3000` and add your deployed URL later. For development, you may disable email confirmation; for production, keep it enabled and configure SMTP.
+An existing account can enter merchant mode by choosing **Sign in → Shop / Cafe** on the login page. The merchant dashboard synchronizes that authenticated choice to the profile; the service-role profile grants above must be applied in existing projects.
 In Database → Publications, enable Realtime for `orders` and `order_items` so merchant dashboards refresh when new orders arrive.
 
 ## 4. Telegram

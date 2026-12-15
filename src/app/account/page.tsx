@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   QrCode,
-  Store,
   Sparkles,
   ShoppingBag,
   ArrowRight,
@@ -30,11 +29,55 @@ export default async function Account() {
   if (!user) redirect("/login");
   if (user.user_metadata?.role === "merchant") redirect("/dashboard");
 
-  const { data: profile } = await s
+  const { data: profile, error: profileError } = await s
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .single();
+
+  if (profileError) {
+    console.error("Account profile lookup failed", {
+      code: profileError.code,
+      message: profileError.message,
+    });
+    return (
+      <main className="shell flex min-h-[70vh] items-center justify-center">
+        <section className="card max-w-xl p-6 text-center sm:p-8">
+          <h1 className="font-display text-2xl font-bold text-[#172b21]">
+            We couldn&apos;t verify your account
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5e7366]">
+            SnapBite couldn&apos;t confirm your account type, so it can&apos;t
+            safely show your order history. Please sign in again or ask the
+            administrator to check profile permissions.
+          </p>
+          <Link href="/login" className="btn mt-5">
+            Return to sign in
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <main className="shell flex min-h-[70vh] items-center justify-center">
+        <section className="card max-w-xl p-6 text-center sm:p-8">
+          <h1 className="font-display text-2xl font-bold text-[#172b21]">
+            Your account profile is missing
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5e7366]">
+            Please sign in again. If this message continues, ask the
+            administrator to check account setup.
+          </p>
+          <Link href="/login" className="btn mt-5">
+            Return to sign in
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
   if (profile?.role === "merchant") redirect("/dashboard");
 
   const { data: orders } = await s
@@ -43,8 +86,6 @@ export default async function Account() {
     .eq("customer_id", user.id)
     .order("created_at", { ascending: false })
     .limit(20);
-
-  const isMerchant = profile?.role === "merchant";
 
   return (
     <>
@@ -65,14 +106,14 @@ export default async function Account() {
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <span className="pill pill-lime uppercase">
                     <Sparkles className="h-3 w-3" />
-                    {profile?.role ?? "customer"}
+                    {profile.role}
                   </span>
-                  {profile?.business_name && (
+                  {profile.business_name && (
                     <span className="pill">{profile.business_name}</span>
                   )}
                 </div>
                 <h1 className="font-display text-2xl font-bold text-[#172b21] sm:text-3xl">
-                  {profile?.full_name || "My SnapBite Account"}
+                  {profile.full_name || "My SnapBite Account"}
                 </h1>
                 <p className="text-sm font-medium text-[#5e7366]">
                   {user.email}
@@ -81,12 +122,6 @@ export default async function Account() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {isMerchant && (
-                <Link href="/dashboard" className="btn">
-                  <Store className="h-4 w-4" />
-                  <span>Merchant hub</span>
-                </Link>
-              )}
               <SignOut />
             </div>
           </div>
