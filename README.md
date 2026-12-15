@@ -1,0 +1,60 @@
+# GoodAgain PWA
+
+A starter MVP for a surplus-food marketplace: customer listings and reservations, merchant dashboard, Supabase Auth/DB, QR pickup tickets, Telegram merchant notifications, donation records, and optional AI food-safety guidance.
+
+## 1. Requirements
+- Node.js 20.9+
+- A Supabase project
+- Telegram bot (optional)
+- OpenAI API key (optional)
+
+## 2. Install
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+Open http://localhost:3000.
+
+Fill `.env.local` with your **rotated** Supabase URL and anon key. Add the service-role key only to the server-side environment. Never commit `.env.local`.
+
+## 3. Database
+In Supabase Dashboard → SQL Editor, run `supabase/schema.sql`.
+
+In Authentication → URL Configuration, set Site URL to `http://localhost:3000` and add your deployed URL later. For development, you may disable email confirmation; for production, keep it enabled and configure SMTP.
+
+## 4. Telegram
+1. Create/regenerate a bot with BotFather.
+2. Set `TELEGRAM_BOT_TOKEN` and a long random `TELEGRAM_WEBHOOK_SECRET`.
+3. Deploy the app to a public HTTPS URL.
+4. Register the webhook:
+```bash
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d "url=$NEXT_PUBLIC_APP_URL/api/telegram/webhook" \
+  -d "secret_token=$TELEGRAM_WEBHOOK_SECRET"
+```
+5. Sign up as a merchant, open the bot, send `/start`, then `/link your-account@email.com`.
+
+The current bot links accounts and gives setup guidance. Product creation is available in the dashboard; full conversational product upload/photo parsing is an extension point, not silently faked.
+
+## 5. Demo subscription
+Merchant demo subscription is available at `/subscribe` and activates a 30-day demo period without charging cards. Before launch, connect Stripe Checkout + customer portal and implement verified webhook events. Do not mark subscriptions active based only on a browser redirect.
+
+## 6. PWA
+The app includes a web manifest and installable metadata. For production push notifications, add a service worker + Web Push subscription storage and VAPID keys. Browser notifications require HTTPS and user permission. Telegram notifications are sent to linked merchants when a customer places an order. Merchant dashboards subscribe to Supabase Realtime inserts and can play an alert sound / browser notification (permission required).
+
+## 7. Important MVP limitations before real customers
+- Orders currently reserve one product per order. Multi-item cart and atomic stock decrement need a database RPC.
+- Configure server-side notification dispatch after order creation (Supabase Database Webhook or a trusted server action). Never put the service-role key in client code.
+- Add merchant verification, subscription enforcement, image storage policies, cancellation/refund rules, delivery/pickup windows, audit logs and admin moderation.
+- Food-safety AI gives general information only. It cannot inspect or certify a product as safe. Keep date, temperature, allergen and handling information visible.
+- Donation records are created, but recipient matching and collection scheduling are not implemented.
+- Ensure your business follows local food handling, donation, consumer protection and privacy requirements.
+
+## 8. Suggested next build steps
+1. Atomic multi-item cart + stock reservation RPC.
+2. Stripe monthly subscription and verified webhook.
+3. Telegram photo + caption listing flow and order status commands.
+4. Realtime merchant order updates, browser notification permission and sound toggle.
+5. Donation partner/recipient workflow and admin panel.
+# snapBite
