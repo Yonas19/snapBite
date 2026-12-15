@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MerchantDashboard } from "@/components/merchant-dashboard";
 import { SiteNav } from "@/components/site-nav";
 import { SignOut } from "@/components/sign-out";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function Dashboard() {
   const s = await createClient();
@@ -13,11 +14,85 @@ export default async function Dashboard() {
   } = await s.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await s
+  const admin = createAdminClient();
+  const { data: savedProfile, error: profileError } = await admin
     .from("profiles")
     .select("*")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
+
+  if (profileError) {
+    console.error("Merchant profile lookup failed", {
+      code: profileError.code,
+      message: profileError.message,
+    });
+    return (
+      <main className="shell">
+        <p role="alert" className="card p-6 text-sm font-semibold text-[#a13d32]">
+          We couldn&apos;t verify your merchant account. Check the Supabase
+          profile permissions and role-sync SQL in the README, then try again.
+        </p>
+      </main>
+    );
+  }
+
+  const metadataRole = user.user_metadata?.role;
+  let profile = savedProfile;
+  if (!profile) {
+    const requestedRole = metadataRole === "merchant" ? "merchant" : "customer";
+    const { data: createdProfile, error: createError } = await admin
+      .from("profiles")
+      .insert({
+        id: user.id,
+        email: user.email ?? null,
+        full_name:
+          typeof user.user_metadata?.full_name === "string"
+            ? user.user_metadata.full_name
+            : "",
+        role: requestedRole,
+      })
+      .select("*")
+      .single();
+
+    if (createError) {
+      console.error("Merchant profile creation failed", {
+        code: createError.code,
+        message: createError.message,
+      });
+      return (
+        <main className="shell">
+          <p role="alert" className="card p-6 text-sm font-semibold text-[#a13d32]">
+            We couldn&apos;t set up your account profile. Check the Supabase
+            profile grants in the README, then try again.
+          </p>
+        </main>
+      );
+    }
+    profile = createdProfile;
+  } else if (metadataRole === "merchant" && profile.role === "customer") {
+    const { data: updatedProfile, error: updateError } = await admin
+      .from("profiles")
+      .update({ role: "merchant" })
+      .eq("id", user.id)
+      .select("*")
+      .single();
+
+    if (updateError) {
+      console.error("Merchant role sync failed", {
+        code: updateError.code,
+        message: updateError.message,
+      });
+      return (
+        <main className="shell">
+          <p role="alert" className="card p-6 text-sm font-semibold text-[#a13d32]">
+            We couldn&apos;t activate your merchant profile. Apply the profile
+            role-sync grants in the README, then try again.
+          </p>
+        </main>
+      );
+    }
+    profile = updatedProfile;
+  }
 
   if (profile?.role !== "merchant") redirect("/");
 

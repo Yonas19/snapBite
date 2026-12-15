@@ -13,6 +13,7 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
   let role: "customer" | "merchant" = "customer";
+  if (user?.user_metadata?.role === "merchant") redirect("/dashboard");
   if (user) {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")

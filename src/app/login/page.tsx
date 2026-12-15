@@ -63,19 +63,23 @@ export default function Login() {
 
     let destination = role === "merchant" ? "/dashboard" : "/";
     if (mode === "in") {
-      const { data: profile, error: profileError } = await s
-        .from("profiles")
-        .select("role")
-        .eq("id", userId)
-        .maybeSingle();
+      if (result.data.user?.user_metadata?.role === "merchant") {
+        destination = "/dashboard";
+      } else {
+        const { data: profile, error: profileError } = await s
+          .from("profiles")
+          .select("role")
+          .eq("id", userId)
+          .maybeSingle();
 
-      if (profileError) {
-        setError("Could not load your account role. Please try again.");
-        setBusy(false);
-        return;
+        if (profileError) {
+          setError("Could not load your account role. Please try again.");
+          setBusy(false);
+          return;
+        }
+
+        destination = profile?.role === "merchant" ? "/dashboard" : "/";
       }
-
-      destination = profile?.role === "merchant" ? "/dashboard" : "/";
     }
 
     router.push(destination);

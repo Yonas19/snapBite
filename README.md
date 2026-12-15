@@ -31,8 +31,16 @@ grant update (status) on table public.orders to authenticated;
 grant select, insert on table public.order_items to authenticated;
 grant select, insert on table public.donations to authenticated;
 grant select on table public.profiles, public.products, public.orders, public.order_items to service_role;
-grant update (telegram_chat_id) on table public.profiles to service_role;
+grant insert on table public.profiles to service_role;
+grant update (role, telegram_chat_id) on table public.profiles to service_role;
 grant insert on table public.products to service_role;
+
+update public.profiles p
+set role = 'merchant'
+from auth.users u
+where p.id = u.id
+  and u.raw_user_meta_data->>'role' = 'merchant'
+  and p.role = 'customer';
 
 drop policy if exists "merchant manages own products" on public.products;
 drop policy if exists "merchant creates own products" on public.products;

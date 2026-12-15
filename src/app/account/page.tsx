@@ -28,6 +28,7 @@ export default async function Account() {
     data: { user },
   } = await s.auth.getUser();
   if (!user) redirect("/login");
+  if (user.user_metadata?.role === "merchant") redirect("/dashboard");
 
   const { data: profile } = await s
     .from("profiles")

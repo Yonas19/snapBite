@@ -51,8 +51,17 @@ create table if not exists public.donations (
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$
 begin
  insert into public.profiles(id,email,full_name,role)
- values(new.id,new.email,coalesce(new.raw_user_meta_data->>'full_name',''),coalesce(new.raw_user_meta_data->>'role','customer'))
- on conflict(id) do update set email=excluded.email, full_name=excluded.full_name;
+ values(
+  new.id,
+  new.email,
+  coalesce(new.raw_user_meta_data->>'full_name',''),
+  case
+   when new.raw_user_meta_data->>'role' in ('customer','merchant') then new.raw_user_meta_data->>'role'
+   else 'customer'
+  end
+ )
+ on conflict(id) do update
+ set email=excluded.email, full_name=excluded.full_name, role=excluded.role;
  return new;
 end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
@@ -78,7 +87,8 @@ grant update (status) on table public.orders to authenticated;
 grant select, insert on table public.order_items to authenticated;
 grant select, insert on table public.donations to authenticated;
 grant select on table public.profiles, public.products, public.orders, public.order_items to service_role;
-grant update (telegram_chat_id) on table public.profiles to service_role;
+grant insert on table public.profiles to service_role;
+grant update (role, telegram_chat_id) on table public.profiles to service_role;
 grant insert on table public.products to service_role;
 create policy "customer creates own orders" on public.orders for insert to authenticated with check(
  customer_id=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='customer')
