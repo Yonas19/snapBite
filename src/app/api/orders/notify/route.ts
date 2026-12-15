@@ -85,24 +85,38 @@ export async function POST(req: Request) {
 
   const items = (order.order_items as OrderItem[] | null) ?? [];
   const itemDetails = items
-    .map((item) => {
+    .map((item, index) => {
       const product = Array.isArray(item.products)
         ? item.products[0]
         : item.products;
-      return `• ${product?.name ?? "SnapBite listing"} × ${item.quantity} @ AED ${Number(item.unit_price).toFixed(2)}`;
+      const itemName = (product?.name ?? "SnapBite listing")
+        .replace(/[\r\n]/g, " ")
+        .trim()
+        .slice(0, 100);
+      const unitPrice = Number(item.unit_price);
+      return [
+        `${index + 1}. ${itemName}`,
+        `   🔢 Quantity: ${item.quantity}`,
+        `   💵 Unit price: AED ${unitPrice.toFixed(2)}`,
+        `   🧾 Subtotal: AED ${(unitPrice * item.quantity).toFixed(2)}`,
+      ].join("\n");
     })
-    .join("\n");
+    .join("\n\n");
   const customerName =
-    customer?.full_name?.replace(/[\r\n]/g, " ").trim() || "SnapBite customer";
+    customer?.full_name?.replace(/[\r\n]/g, " ").trim().slice(0, 80) ||
+    "SnapBite customer";
   const message = [
-    `🛒 New SnapBite order for ${merchant.business_name || "your shop"}`,
-    `Customer: ${customerName}`,
-    "Items:",
-    itemDetails || "• Item details unavailable",
-    `Total: AED ${Number(order.total).toFixed(2)}`,
-    `Pickup code: ${order.pickup_code}`,
-    `Order: #${order.id.slice(0, 8)}`,
-    `Placed: ${new Date(order.created_at).toLocaleString("en-AE", {
+    "🛒 SNAPBITE · NEW ORDER",
+    `🏪 Shop: ${merchant.business_name || "Your shop"}`,
+    `👤 Customer: ${customerName}`,
+    "",
+    "🍽️ ITEMS",
+    itemDetails || "Item details unavailable",
+    "",
+    `💰 TOTAL: AED ${Number(order.total).toFixed(2)}`,
+    `🎟️ PICKUP CODE: ${order.pickup_code}`,
+    `🆔 ORDER: #${order.id.slice(0, 8)}`,
+    `🕒 PLACED: ${new Date(order.created_at).toLocaleString("en-AE", {
       timeZone: "Asia/Dubai",
     })}`,
   ].join("\n");
