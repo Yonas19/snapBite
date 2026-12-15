@@ -104,6 +104,12 @@ export function Marketplace({
   }, [products, category, search, sortBy]);
 
   async function order(p: Product) {
+    if (p.id.startsWith("sample-")) {
+      setNotice(
+        "This is a sample preview listing. Sign in as a merchant (or post via the Telegram bot) to reserve live listings!"
+      );
+      return;
+    }
     if (!signedIn) {
       router.push("/login");
       return;
@@ -205,7 +211,7 @@ export function Marketplace({
       </div>
 
       {/* Cute Category Filter Pills */}
-      <div className="no-scrollbar mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="mb-6 flex flex-wrap items-center gap-2 pb-1">
         {CATEGORIES.map((c) => {
           const meta = CATEGORY_META[c] ?? CATEGORY_META.Other;
           const active = category === c;

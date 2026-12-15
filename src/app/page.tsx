@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Marketplace } from "@/components/marketplace";
 import { SiteNav } from "@/components/site-nav";
 import { GoodyMascot } from "@/components/goodagain-logo";
+import { SAMPLE_PRODUCTS } from "@/lib/sample-products";
 import { Sparkles, QrCode, Leaf, Store, ArrowRight, HeartHandshake } from "lucide-react";
 
 export default async function Home() {
@@ -10,7 +11,7 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: products } = await supabase
+  const { data: dbProducts } = await supabase
     .from("products")
     .select("*, merchant:profiles(business_name)")
     .eq("is_active", true)
@@ -18,7 +19,9 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(100);
 
-  const liveCount = products?.length ?? 0;
+  const products =
+    dbProducts && dbProducts.length > 0 ? dbProducts : SAMPLE_PRODUCTS;
+  const liveCount = products.length;
 
   return (
     <>
@@ -60,7 +63,7 @@ export default async function Home() {
                     aria-hidden="true"
                     className="absolute right-0 bottom-1 left-0 z-0 h-3.5 -rotate-1 rounded-full bg-[#c8f568]"
                   />
-                </span>
+                </span>{" "}
                 <br />
                 Zero good food wasted.
               </h1>
@@ -150,7 +153,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <Marketplace products={products ?? []} signedIn={!!user} />
+        <Marketplace products={products} signedIn={!!user} />
       </main>
     </>
   );
