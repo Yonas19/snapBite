@@ -25,7 +25,7 @@ export function SiteNav({ user }: { user: { email: string } | null }) {
             />
             <div className="flex flex-col leading-none">
               <span className="font-display text-xl font-bold tracking-tight text-[#16794c]">
-                GoodAgain
+                SnapBite
               </span>
               <span className="hidden text-[10px] font-bold uppercase tracking-wider text-[#5e7366] sm:block">
                 fresh rescue market

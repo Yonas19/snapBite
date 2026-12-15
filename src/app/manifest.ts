@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GoodAgain",
-    short_name: "GoodAgain",
+    name: "SnapBite",
+    short_name: "SnapBite",
     description: "Discover fresh, discounted surplus food and groceries near you.",
     start_url: "/",
     display: "standalone",

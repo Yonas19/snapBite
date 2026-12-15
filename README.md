@@ -1,4 +1,4 @@
-# GoodAgain PWA
+# SnapBite PWA
 
 A starter MVP for a surplus-food marketplace: customer listings and reservations, merchant dashboard, Supabase Auth/DB, QR pickup tickets, Telegram merchant notifications, donation records, and optional AI food-safety guidance.
 
@@ -20,6 +20,11 @@ Fill `.env.local` with your **rotated** Supabase URL and anon key. Add the servi
 
 ## 3. Database
 In Supabase Dashboard → SQL Editor, run `supabase/schema.sql`.
+
+For an existing project where the schema was already applied, run this once to let the public marketplace read active listings (the existing RLS policy still controls which products are visible):
+```sql
+grant select on table public.products to anon, authenticated;
+```
 
 In Authentication → URL Configuration, set Site URL to `http://localhost:3000` and add your deployed URL later. For development, you may disable email confirmation; for production, keep it enabled and configure SMTP.
 

@@ -171,7 +171,7 @@ function buildPreviewText(draft: DraftListing) {
       : "📝 <i>No description added</i>",
     draft.image_url ? "📸 Photo attached" : "",
     "",
-    "Tap <b>Confirm & Publish</b> to post this live on GoodAgain!",
+    "Tap <b>Confirm & Publish</b> to post this live on SnapBite!",
   ]
     .filter(Boolean)
     .join("\n");
@@ -214,7 +214,7 @@ async function linkMerchantByEmail(chatId: string, emailRaw: string) {
   if (!user) {
     await send(
       chatId,
-      "❌ Merchant account not found for that email.\n\nPlease sign up on the GoodAgain website as a <b>Shop / Cafe</b> first, then try linking again.",
+      "❌ Merchant account not found for that email.\n\nPlease sign up on the SnapBite website as a <b>Shop / Cafe</b> first, then try linking again.",
       [[{ text: "🔗 Try Another Email", callback_data: "prompt_link" }]]
     );
     return false;
@@ -254,7 +254,7 @@ async function startListingWizard(chatId: string) {
     sessions.set(chatId, { step: "awaiting_link_email" });
     await send(
       chatId,
-      "🔗 <b>Link your shop first!</b>\n\nReply with your GoodAgain merchant email address (or send <code>/link you@shop.com</code>) so we know which shop to publish to.",
+      "🔗 <b>Link your shop first!</b>\n\nReply with your SnapBite merchant email address (or send <code>/link you@shop.com</code>) so we know which shop to publish to.",
       [[{ text: "❌ Cancel", callback_data: "cancel_listing" }]]
     );
     return;
@@ -289,7 +289,7 @@ async function answerMerchantQuestion(chatId: string, question: string) {
             {
               role: "system",
               content:
-                "You are the GoodAgain Merchant Assistant on Telegram. Help restaurant and shop owners list surplus food, set discounts, handle QR code pickups, and donate surplus items. Keep answers short, friendly, and practical.",
+                "You are the SnapBite Merchant Assistant on Telegram. Help restaurant and shop owners list surplus food, set discounts, handle QR code pickups, and donate surplus items. Keep answers short, friendly, and practical.",
             },
             { role: "user", content: question.slice(0, 500) },
           ],
@@ -310,7 +310,7 @@ async function answerMerchantQuestion(chatId: string, question: string) {
   await send(
     chatId,
     [
-      "🌱 <b>GoodAgain Merchant Guide</b>",
+      "🌱 <b>SnapBite Merchant Guide</b>",
       "",
       "• <b>Posting listings:</b> Tap <b>Post a New Listing</b> and answer 6 quick questions (name, category, price, discount %, quantity, description/photo). You'll preview and confirm before it goes live!",
       "• <b>QR Pickups:</b> When a customer reserves an item, you receive an instant alert here and in your Merchant Dashboard. Scan/verify their pickup code at handover.",
@@ -321,7 +321,7 @@ async function answerMerchantQuestion(chatId: string, question: string) {
 }
 
 export async function GET() {
-  return NextResponse.json({ ok: true, bot: "GoodAgain Merchant Bot" });
+  return NextResponse.json({ ok: true, bot: "SnapBite Merchant Bot" });
 }
 
 export async function POST(req: Request) {
@@ -349,7 +349,7 @@ export async function POST(req: Request) {
       sessions.set(chatId, { step: "awaiting_link_email" });
       await send(
         chatId,
-        "🔗 Send your GoodAgain merchant email address to link your shop:",
+        "🔗 Send your SnapBite merchant email address to link your shop:",
         [[{ text: "❌ Cancel", callback_data: "cancel_listing" }]]
       );
       return NextResponse.json({ ok: true });
@@ -359,7 +359,7 @@ export async function POST(req: Request) {
       sessions.set(chatId, { step: "asking_question" });
       await send(
         chatId,
-        "❓ <b>Ask me anything</b> about GoodAgain (pricing, QR pickup, donations, or how listings work), or tap below to start posting:",
+        "❓ <b>Ask me anything</b> about SnapBite (pricing, QR pickup, donations, or how listings work), or tap below to start posting:",
         [
           [{ text: "✨ Post a New Listing", callback_data: "new_listing" }],
           [{ text: "🔙 Main Menu", callback_data: "main_menu" }],
@@ -372,7 +372,7 @@ export async function POST(req: Request) {
       sessions.delete(chatId);
       await send(
         chatId,
-        "🌿 <b>GoodAgain Merchant Bot</b>\nWhat would you like to do?",
+        "🌿 <b>SnapBite Merchant Bot</b>\nWhat would you like to do?",
         mainMenuButtons()
       );
       return NextResponse.json({ ok: true });
@@ -529,7 +529,7 @@ export async function POST(req: Request) {
 
       await send(
         chatId,
-        `🎉 <b>Published!</b>\n\n<b>${escapeHtml(draft.name ?? "")}</b> is now live on GoodAgain for <b>AED ${discounted.toFixed(2)}</b>.`,
+        `🎉 <b>Published!</b>\n\n<b>${escapeHtml(draft.name ?? "")}</b> is now live on SnapBite for <b>AED ${discounted.toFixed(2)}</b>.`,
         mainMenuButtons()
       );
       return NextResponse.json({ ok: true });
@@ -550,7 +550,7 @@ export async function POST(req: Request) {
     await send(
       chatId,
       [
-        "🌱 <b>Welcome to GoodAgain Merchant Bot!</b>",
+        "🌱 <b>Welcome to SnapBite Merchant Bot!</b>",
         "",
         "I help your restaurant or shop turn daily surplus food into instant pickups — right from Telegram:",
         "1️⃣ <b>Link your shop</b> once with your merchant email",
@@ -575,7 +575,7 @@ export async function POST(req: Request) {
   }
 
   if (text === "/help") {
-    await answerMerchantQuestion(chatId, "How does GoodAgain work?");
+    await answerMerchantQuestion(chatId, "How does SnapBite work?");
     return NextResponse.json({ ok: true });
   }
 

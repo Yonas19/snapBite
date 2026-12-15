@@ -21,10 +21,10 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GoodAgain | Fresh food. Cute prices. Less waste.",
+  title: "SnapBite | Fresh food. Cute prices. Less waste.",
   description: "Discover fresh, discounted food and groceries from local shops near you.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "GoodAgain" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "SnapBite" },
 };
 
 export const viewport: Viewport = {

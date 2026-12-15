@@ -11,13 +11,20 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: dbProducts } = await supabase
+  const { data: dbProducts, error: productsError } = await supabase
     .from("products")
-    .select("*, merchant:profiles(business_name)")
+    .select("*")
     .eq("is_active", true)
     .gt("quantity", 0)
     .order("created_at", { ascending: false })
     .limit(100);
+
+  if (productsError) {
+    console.error("Marketplace products query failed", {
+      code: productsError.code,
+      message: productsError.message,
+    });
+  }
 
   const products =
     dbProducts && dbProducts.length > 0 ? dbProducts : SAMPLE_PRODUCTS;

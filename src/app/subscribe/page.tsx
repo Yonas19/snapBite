@@ -61,7 +61,7 @@ export default function Subscribe() {
         <Link href="/" className="flex items-center gap-2">
           <GoodyMascot size={30} />
           <span className="font-display text-lg font-bold text-[#16794c]">
-            GoodAgain
+            SnapBite
           </span>
         </Link>
       </div>

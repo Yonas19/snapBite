@@ -71,7 +71,7 @@ export default function Login() {
         <Link href="/" className="flex items-center gap-2">
           <GoodyMascot size={32} />
           <span className="font-display text-lg font-bold text-[#16794c]">
-            GoodAgain
+            SnapBite
           </span>
         </Link>
       </div>
@@ -256,7 +256,7 @@ export default function Login() {
               {busy
                 ? "Just a sec..."
                 : mode === "in"
-                  ? "Sign in to GoodAgain"
+                  ? "Sign in to SnapBite"
                   : "Create my account"}
             </button>
           </form>

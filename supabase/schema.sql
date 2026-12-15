@@ -1,4 +1,4 @@
--- GoodAgain MVP schema. Run in Supabase SQL Editor.
+-- SnapBite MVP schema. Run in Supabase SQL Editor.
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
@@ -68,6 +68,10 @@ create policy "profiles read own" on public.profiles for select to authenticated
 create policy "profiles update own" on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
 create policy "public can view active products" on public.products for select using(is_active=true or merchant_id=auth.uid());
 create policy "merchant manages own products" on public.products for all to authenticated using(merchant_id=auth.uid()) with check(merchant_id=auth.uid());
+grant select on table public.products to anon, authenticated;
+grant select on table public.profiles to service_role;
+grant update (telegram_chat_id) on table public.profiles to service_role;
+grant select, insert on table public.products to service_role;
 create policy "customer creates own orders" on public.orders for insert to authenticated with check(customer_id=auth.uid());
 create policy "customer and merchant read orders" on public.orders for select to authenticated using(customer_id=auth.uid() or merchant_id=auth.uid());
 create policy "merchant updates own orders" on public.orders for update to authenticated using(merchant_id=auth.uid()) with check(merchant_id=auth.uid());

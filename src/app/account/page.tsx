@@ -70,7 +70,7 @@ export default async function Account() {
                   )}
                 </div>
                 <h1 className="font-display text-2xl font-bold text-[#172b21] sm:text-3xl">
-                  {profile?.full_name || "My GoodAgain Account"}
+                  {profile?.full_name || "My SnapBite Account"}
                 </h1>
                 <p className="text-sm font-medium text-[#5e7366]">
                   {user.email}

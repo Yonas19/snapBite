@@ -83,7 +83,7 @@ export function MerchantDashboard({
         () => {
           setMsg("New order received!");
           if ("Notification" in window && Notification.permission === "granted") {
-            new Notification("New GoodAgain order", {
+            new Notification("New SnapBite order", {
               body: "A customer has placed an order.",
             });
           }
@@ -572,7 +572,7 @@ export function MerchantDashboard({
             <p className="font-bold text-[#172b21]">Quick setup steps:</p>
             <ol className="list-inside list-decimal space-y-1.5 text-[#4e6357]">
               <li>
-                Open your GoodAgain Telegram bot and send{" "}
+                Open your SnapBite Telegram bot and send{" "}
                 <code className="font-mono-code rounded bg-white px-2 py-0.5 font-bold text-[#16794c]">
                   /start
                 </code>
