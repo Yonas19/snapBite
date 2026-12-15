@@ -125,13 +125,26 @@ async function getLinkedMerchant(chatId: string) {
 
 async function linkMerchantByEmail(chatId: string, emailRaw: string) {
   const email = emailRaw.trim().toLowerCase();
+  const emailPattern = email.replace(/[\\%_]/g, "\\$&");
   const s = createAdminClient();
-  const { data: user } = await s
+  const { data: user, error } = await s
     .from("profiles")
     .select("id,role,business_name")
-    .eq("email", email)
+    .ilike("email", emailPattern)
     .eq("role", "merchant")
-    .single();
+    .maybeSingle();
+
+  if (error) {
+    console.error("Telegram merchant lookup failed", {
+      code: error.code,
+      message: error.message,
+    });
+    await send(
+      chatId,
+      "❌ I couldn't check your shop account right now. Please try again later."
+    );
+    return false;
+  }
 
   if (!user) {
     await send(
@@ -142,10 +155,24 @@ async function linkMerchantByEmail(chatId: string, emailRaw: string) {
     return false;
   }
 
-  await s
+  const { data: linked, error: linkError } = await s
     .from("profiles")
     .update({ telegram_chat_id: chatId })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (linkError || !linked) {
+    console.error("Telegram merchant link update failed", {
+      code: linkError?.code,
+      message: linkError?.message ?? "No profile row was updated",
+    });
+    await send(
+      chatId,
+      "❌ I found your shop account but couldn't link it right now. Please try again later."
+    );
+    return false;
+  }
 
   sessions.delete(chatId);
   await send(
