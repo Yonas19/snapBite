@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg-cream: #fffbf4;
+  --surface: #ffffff;
+  --surface-soft: #f3faf4;
+  --ink: #172b21;
+  --ink-muted: #5e7366;
+  --matcha: #16794c;
+  --matcha-deep: #0e5836;
+  --lime: #c8f568;
+  --mint: #e2f8ea;
+  --peach: #ff7b54;
+  --peach-soft: #ffeae2;
+  --butter: #ffe787;
+  --berry: #ff5d8f;
+  --border: #e3ece4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-cream);
+  background-image:
+    radial-gradient(620px circle at 6% 0%, rgba(200, 245, 104, 0.28), transparent 60%),
+    radial-gradient(540px circle at 96% 6%, rgba(255, 123, 84, 0.16), transparent 58%),
+    radial-gradient(500px circle at 50% 100%, rgba(226, 248, 234, 0.5), transparent 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-sans), ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), var(--font-sans), ui-rounded, system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 24px 96px;
+}
+
+@media (min-width: 640px) {
+  .shell {
+    padding: 28px 28px 56px;
+  }
+}
+
+/* Tactile buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: var(--matcha);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--matcha-deep), 0 8px 18px -6px rgba(22, 121, 76, 0.35);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #198755;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--matcha-deep);
+}
+
+.btn.secondary {
+  background: #ffffff;
+  color: var(--ink);
+  border-color: var(--border);
+  box-shadow: 0 3px 0 #dce7dd;
+}
+
+.btn.secondary:hover:not(:disabled) {
+  background: #f5fbf6;
+  border-color: #c7dbc9;
+}
+
+.btn.secondary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #dce7dd;
+}
+
+.btn.peach {
+  background: var(--peach);
+  color: #fff;
+  box-shadow: 0 4px 0 #d65531, 0 8px 18px -6px rgba(255, 123, 84, 0.35);
+}
+
+.btn.peach:hover:not(:disabled) {
+  background: #ff6b40;
+}
+
+.btn.danger {
+  background: #c93d32;
+  color: #fff;
+  box-shadow: 0 4px 0 #94261d;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Cute cards */
+.card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--border);
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: 0 12px 30px -14px rgba(23, 43, 33, 0.12);
+}
+
+.card-interactive {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: #c2dec6;
+  box-shadow: 0 20px 36px -14px rgba(22, 121, 76, 0.18);
+}
+
+/* Inputs */
+.input {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: #ffffff;
+  color: var(--ink);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--matcha);
+  box-shadow: 0 0 0 4px rgba(200, 245, 104, 0.45);
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--matcha-deep);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.pill-lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.pill-peach {
+  background: var(--peach-soft);
+  color: #b84220;
+}
+
+.pill-butter {
+  background: var(--butter);
+  color: #6b4e00;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.stat {
+  font-family: var(--font-display), sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+/* Floating gentle animation */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+@keyframes floatAlt {
+  0%, 100% {
+    transform: translateY(0px) rotate(2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+}
+
+.animate-float-alt {
+  animation: floatAlt 5.2s ease-in-out infinite;
+}
+
+/* Hide scrollbars cleanly for horizontal filter chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
