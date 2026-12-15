@@ -26,16 +26,17 @@ In Authentication → URL Configuration, set Site URL to `http://localhost:3000`
 ## 4. Telegram
 1. Create/regenerate a bot with BotFather.
 2. Set `TELEGRAM_BOT_TOKEN` and a long random `TELEGRAM_WEBHOOK_SECRET`.
-3. Deploy the app to a public HTTPS URL.
-4. Register the webhook:
+3. In Supabase Storage, create a **public** bucket named `product-images`. Product photos are publicly viewable on the marketplace; uploads are performed server-side.
+4. Deploy the app to a public HTTPS URL.
+5. Register the webhook:
 ```bash
 curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d "url=$NEXT_PUBLIC_APP_URL/api/telegram/webhook" \
   -d "secret_token=$TELEGRAM_WEBHOOK_SECRET"
 ```
-5. Sign up as a merchant, open the bot, send `/start`, then `/link your-account@email.com`.
+6. Sign up as a merchant, open the bot, send `/start`, then `/link your-account@email.com`.
 
-The current bot links accounts and gives setup guidance. Product creation is available in the dashboard; full conversational product upload/photo parsing is an extension point, not silently faked.
+The bot can create listings and upload a JPEG, PNG, or WebP product photo (up to 10 MB) to the `product-images` bucket. At the description step, send the photo with an optional caption.
 
 ## 5. Demo subscription
 Merchant demo subscription is available at `/subscribe` and activates a 30-day demo period without charging cards. Before launch, connect Stripe Checkout + customer portal and implement verified webhook events. Do not mark subscriptions active based only on a browser redirect.

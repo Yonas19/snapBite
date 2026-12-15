@@ -38,6 +38,14 @@ const CATEGORIES = [
 
 type InlineButton = { text: string; callback_data: string };
 
+const PRODUCT_IMAGE_BUCKET = "product-images";
+const MAX_PRODUCT_IMAGE_BYTES = 10 * 1024 * 1024;
+const IMAGE_TYPES: Record<string, { extension: string; contentType: string }> = {
+  "image/jpeg": { extension: "jpg", contentType: "image/jpeg" },
+  "image/png": { extension: "png", contentType: "image/png" },
+  "image/webp": { extension: "webp", contentType: "image/webp" },
+};
+
 async function tg(
   method: string,
   payload: Record<string, unknown>
@@ -50,6 +58,63 @@ async function tg(
     body: JSON.stringify(payload),
   });
   return res.json().catch(() => null);
+}
+
+async function uploadTelegramProductPhoto(fileId: string, merchantId: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) throw new Error("Telegram bot token is not configured");
+
+  let fileInfo;
+  try {
+    fileInfo = await tg("getFile", { file_id: fileId });
+  } catch {
+    throw new Error("Telegram file lookup failed");
+  }
+
+  const filePath = fileInfo?.result?.file_path;
+  if (fileInfo?.ok !== true || typeof filePath !== "string") {
+    throw new Error("Telegram did not provide a downloadable photo");
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`);
+  } catch {
+    throw new Error("Telegram photo download failed");
+  }
+  if (!response.ok) throw new Error(`Telegram photo download failed (${response.status})`);
+
+  const responseType = response.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  const pathExtension = filePath.split(".").pop()?.toLowerCase();
+  const imageType =
+    IMAGE_TYPES[responseType ?? ""] ??
+    Object.values(IMAGE_TYPES).find((type) => type.extension === pathExtension);
+  if (!imageType) throw new Error("Photo must be JPEG, PNG, or WebP");
+
+  const contentLength = Number(response.headers.get("content-length"));
+  if (contentLength > MAX_PRODUCT_IMAGE_BYTES) {
+    throw new Error("Photo exceeds the 10 MB limit");
+  }
+
+  const image = await response.arrayBuffer();
+  if (image.byteLength > MAX_PRODUCT_IMAGE_BYTES) {
+    throw new Error("Photo exceeds the 10 MB limit");
+  }
+
+  const storage = createAdminClient().storage.from(PRODUCT_IMAGE_BUCKET);
+  const storagePath = `${merchantId}/${crypto.randomUUID()}.${imageType.extension}`;
+  const { error } = await storage.upload(storagePath, image, {
+    contentType: imageType.contentType,
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
+
+  return storage.getPublicUrl(storagePath).data.publicUrl;
 }
 
 async function send(
@@ -421,6 +486,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    if (data === "skip_photo" && draft) {
+      draft.step = "confirm";
+      sessions.set(chatId, draft);
+      await send(chatId, buildPreviewText(draft), [
+        [{ text: "✅ Confirm & Publish", callback_data: "confirm_publish" }],
+        [
+          { text: "✏️ Start Over", callback_data: "new_listing" },
+          { text: "❌ Cancel", callback_data: "cancel_listing" },
+        ],
+      ]);
+      return NextResponse.json({ ok: true });
+    }
+
     if (data === "confirm_publish" && draft && draft.merchantId) {
       const orig = draft.original_price ?? 0;
       const disc = draft.discount_percent ?? 0;
@@ -631,13 +709,30 @@ export async function POST(req: Request) {
   }
 
   if (draft?.step === "description") {
-    // Support Telegram photo upload if present
-    if (Array.isArray(msg.photo) && msg.photo.length > 0 && process.env.TELEGRAM_BOT_TOKEN) {
-      const largest = msg.photo[msg.photo.length - 1];
-      const fileInfo = await tg("getFile", { file_id: largest.file_id });
-      const filePath = fileInfo?.result?.file_path;
-      if (filePath) {
-        draft.image_url = `https://api.telegram.org/file/bot${process.env.TELEGRAM_BOT_TOKEN}/${filePath}`;
+    if (Array.isArray(msg.photo) && msg.photo.length > 0) {
+      try {
+        if (!draft.merchantId) throw new Error("Merchant account is not linked");
+        const largest = msg.photo[msg.photo.length - 1];
+        draft.image_url = await uploadTelegramProductPhoto(
+          largest.file_id,
+          draft.merchantId
+        );
+      } catch (error) {
+        draft.description = text;
+        console.error(
+          "Telegram product image upload failed",
+          error instanceof Error ? error.message : "Unknown error"
+        );
+        sessions.set(chatId, draft);
+        await send(
+          chatId,
+          "❌ I couldn't upload that photo. Please try a JPEG, PNG, or WebP image under 10 MB, or skip the photo.",
+          [
+            [{ text: "⏭️ Continue Without Photo", callback_data: "skip_photo" }],
+            [{ text: "❌ Cancel", callback_data: "cancel_listing" }],
+          ]
+        );
+        return NextResponse.json({ ok: true });
       }
     }
     draft.description = text;
