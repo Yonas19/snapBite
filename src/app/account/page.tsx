@@ -34,6 +34,7 @@ export default async function Account() {
     .select("*")
     .eq("id", user.id)
     .single();
+  if (profile?.role === "merchant") redirect("/dashboard");
 
   const { data: orders } = await s
     .from("orders")
@@ -46,7 +47,7 @@ export default async function Account() {
 
   return (
     <>
-      <SiteNav user={{ email: user.email ?? "" }} />
+      <SiteNav user={{ email: user.email ?? "", role: "customer" }} />
 
       <main className="shell max-w-[900px]">
         {/* Cute Profile Card */}

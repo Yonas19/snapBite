@@ -146,17 +146,23 @@ export function Marketplace({
       return;
     }
 
+    let notificationFailed = false;
     try {
-      await fetch("/api/orders/notify", {
+      const response = await fetch("/api/orders/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId: data.id }),
       });
+      const notification = await response.json().catch(() => null);
+      notificationFailed =
+        !response.ok || notification?.telegramNotified === false;
     } catch {
-      // Notification dispatch is best-effort
+      notificationFailed = true;
     }
 
-    router.push(`/orders/${data.id}`);
+    router.push(
+      `/orders/${data.id}${notificationFailed ? "?telegram=failed" : ""}`
+    );
     setBusy(null);
   }
 

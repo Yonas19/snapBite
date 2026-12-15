@@ -5,14 +5,24 @@ import { usePathname } from "next/navigation";
 import { Compass, ShieldCheck, Store, User, Sparkles } from "lucide-react";
 import { GoodyMascot } from "./goodagain-logo";
 
-export function SiteNav({ user }: { user: { email: string } | null }) {
+type AccountRole = "customer" | "merchant";
+
+export function SiteNav({
+  user,
+}: {
+  user: { email: string; role: AccountRole } | null;
+}) {
   const pathname = usePathname();
 
-  const links = [
-    { href: "/", label: "Explore", icon: Compass },
-    { href: "/safety", label: "AI Safety", icon: ShieldCheck },
-    { href: "/dashboard", label: "Merchant", icon: Store },
-  ];
+  const links =
+    user?.role === "merchant"
+      ? [{ href: "/dashboard", label: "Dashboard", icon: Store }]
+      : [
+          { href: "/", label: "Explore", icon: Compass },
+          { href: "/safety", label: "AI Safety", icon: ShieldCheck },
+        ];
+  const accountHref = user?.role === "merchant" ? "/dashboard" : "/account";
+  const accountLabel = user?.role === "merchant" ? "My shop" : "My orders";
 
   return (
     <>
@@ -60,9 +70,9 @@ export function SiteNav({ user }: { user: { email: string } | null }) {
           <div className="flex items-center gap-2">
             {user ? (
               <Link
-                href="/account"
+                href={accountHref}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition-all ${
-                  pathname.startsWith("/account")
+                  pathname.startsWith(accountHref)
                     ? "border-[#16794c] bg-[#16794c] text-white"
                     : "border-[#dce8dd] bg-[#f6fbf7] text-[#172b21] hover:border-[#b7d6bc] hover:bg-[#e9f7ed]"
                 }`}
@@ -70,7 +80,7 @@ export function SiteNav({ user }: { user: { email: string } | null }) {
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#c8f568] text-xs font-extrabold text-[#172b21]">
                   {(user.email[0] || "U").toUpperCase()}
                 </span>
-                <span className="hidden sm:inline">My account</span>
+                <span className="hidden sm:inline">{accountLabel}</span>
               </Link>
             ) : (
               <Link href="/login" className="btn px-4 py-2 text-sm">
@@ -90,8 +100,8 @@ export function SiteNav({ user }: { user: { email: string } | null }) {
         {[
           ...links,
           {
-            href: user ? "/account" : "/login",
-            label: user ? "Account" : "Sign in",
+            href: user ? accountHref : "/login",
+            label: user ? accountLabel : "Sign in",
             icon: User,
           },
         ].map((item) => {

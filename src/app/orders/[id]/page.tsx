@@ -21,10 +21,13 @@ const STEPS = [
 
 export default async function OrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ telegram?: string }>;
 }) {
   const { id } = await params;
+  const { telegram } = await searchParams;
   const s = await createClient();
   const {
     data: { user },
@@ -59,9 +62,18 @@ export default async function OrderPage({
 
   return (
     <>
-      <SiteNav user={{ email: user.email ?? "" }} />
+      <SiteNav user={{ email: user.email ?? "", role: "customer" }} />
 
       <main className="shell max-w-[580px]">
+        {telegram === "failed" && (
+          <div
+            role="alert"
+            className="mb-4 rounded-2xl border border-[#f5c2b8] bg-[#fff0ec] px-4 py-3 text-sm font-semibold text-[#a13d32]"
+          >
+            Your order is saved, but the shop could not be notified on
+            Telegram. Please contact the shop before pickup.
+          </div>
+        )}
         <div className="mb-4 flex items-center justify-between">
           <Link
             href="/account"

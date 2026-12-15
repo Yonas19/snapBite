@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Plus,
   Bell,
@@ -53,6 +54,7 @@ export function MerchantDashboard({
   orders: any[];
   userId: string;
 }) {
+  const router = useRouter();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("products");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -82,6 +84,7 @@ export function MerchantDashboard({
         },
         () => {
           setMsg("New order received!");
+          router.refresh();
           if ("Notification" in window && Notification.permission === "granted") {
             new Notification("New SnapBite order", {
               body: "A customer has placed an order.",
@@ -104,12 +107,21 @@ export function MerchantDashboard({
           } catch {}
         }
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "order_items",
+        },
+        () => router.refresh()
+      )
       .subscribe();
 
     return () => {
       s.removeChannel(channel);
     };
-  }, [userId]);
+  }, [router, userId]);
 
   const orig = Number(form.original_price) || 0;
   const disc = Math.min(99, Math.max(0, Number(form.discount_percent) || 0));
@@ -465,7 +477,10 @@ export function MerchantDashboard({
             <div className="space-y-3">
               {orders.map((o) => {
                 const itemNames = (o.order_items ?? [])
-                  .map((it: any) => it.products?.name)
+                  .map(
+                    (it: any) =>
+                      `${it.products?.name ?? "SnapBite listing"} × ${it.quantity}`
+                  )
                   .filter(Boolean)
                   .join(", ");
                 const badgeClass = STATUS_STYLE[o.status] ?? "pill";

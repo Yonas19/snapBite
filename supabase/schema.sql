@@ -67,18 +67,32 @@ alter table public.donations enable row level security;
 create policy "profiles read own" on public.profiles for select to authenticated using(id=auth.uid());
 create policy "profiles update own" on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
 create policy "public can view active products" on public.products for select using(is_active=true or merchant_id=auth.uid());
-create policy "merchant manages own products" on public.products for all to authenticated using(merchant_id=auth.uid()) with check(merchant_id=auth.uid());
+create policy "merchant creates own products" on public.products for insert to authenticated with check(
+ merchant_id=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='merchant')
+);
+grant select on table public.profiles to authenticated;
 grant select on table public.products to anon, authenticated;
-grant select on table public.profiles to service_role;
+grant select, insert on table public.products to authenticated;
+grant select, insert on table public.orders to authenticated;
+grant update (status) on table public.orders to authenticated;
+grant select, insert on table public.order_items to authenticated;
+grant select, insert on table public.donations to authenticated;
+grant select on table public.profiles, public.products, public.orders, public.order_items to service_role;
 grant update (telegram_chat_id) on table public.profiles to service_role;
-grant select, insert on table public.products to service_role;
-create policy "customer creates own orders" on public.orders for insert to authenticated with check(customer_id=auth.uid());
+grant insert on table public.products to service_role;
+create policy "customer creates own orders" on public.orders for insert to authenticated with check(
+ customer_id=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='customer')
+);
 create policy "customer and merchant read orders" on public.orders for select to authenticated using(customer_id=auth.uid() or merchant_id=auth.uid());
-create policy "merchant updates own orders" on public.orders for update to authenticated using(merchant_id=auth.uid()) with check(merchant_id=auth.uid());
+create policy "merchant updates own orders" on public.orders for update to authenticated
+ using(merchant_id=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='merchant'))
+ with check(merchant_id=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='merchant'));
 create policy "customer reads own order items" on public.order_items for select to authenticated using(exists(select 1 from public.orders o where o.id=order_id and (o.customer_id=auth.uid() or o.merchant_id=auth.uid())));
 create policy "customer creates order items" on public.order_items for insert to authenticated with check(exists(select 1 from public.orders o where o.id=order_id and o.customer_id=auth.uid()));
 create policy "merchant reads donations" on public.donations for select to authenticated using(merchant_id=auth.uid());
-create policy "merchant creates donations" on public.donations for insert to authenticated with check(merchant_id=auth.uid());
+create policy "merchant creates donations" on public.donations for insert to authenticated with check(
+ merchant_id=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='merchant')
+);
 
 -- Important: production ordering should use a Postgres RPC/Edge Function with row locks
 -- to atomically validate stock, compute totals and decrement inventory. The starter UI

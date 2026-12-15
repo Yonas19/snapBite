@@ -4,6 +4,7 @@ import { Package, ShoppingBag, Coins, Sparkles, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { MerchantDashboard } from "@/components/merchant-dashboard";
 import { SiteNav } from "@/components/site-nav";
+import { SignOut } from "@/components/sign-out";
 
 export default async function Dashboard() {
   const s = await createClient();
@@ -39,7 +40,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <SiteNav user={{ email: user.email ?? "" }} />
+      <SiteNav user={{ email: user.email ?? "", role: "merchant" }} />
 
       <main className="shell">
         {/* Cute Merchant Header */}
@@ -64,10 +65,13 @@ export default async function Dashboard() {
             </p>
           </div>
 
-          <Link href="/subscribe" className="btn secondary shrink-0">
-            <Sparkles className="h-4 w-4 text-[#ff7b54]" />
-            <span>Merchant plan</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/subscribe" className="btn secondary shrink-0">
+              <Sparkles className="h-4 w-4 text-[#ff7b54]" />
+              <span>Merchant plan</span>
+            </Link>
+            <SignOut />
+          </div>
         </section>
 
         {/* Cute Pastel KPI Cards */}

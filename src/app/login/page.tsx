@@ -54,7 +54,31 @@ export default function Login() {
       return;
     }
 
-    router.push(role === "merchant" ? "/dashboard" : "/");
+    const userId = result.data.user?.id;
+    if (!userId) {
+      setError("Could not load your account. Please try signing in again.");
+      setBusy(false);
+      return;
+    }
+
+    let destination = role === "merchant" ? "/dashboard" : "/";
+    if (mode === "in") {
+      const { data: profile, error: profileError } = await s
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (profileError) {
+        setError("Could not load your account role. Please try again.");
+        setBusy(false);
+        return;
+      }
+
+      destination = profile?.role === "merchant" ? "/dashboard" : "/";
+    }
+
+    router.push(destination);
     router.refresh();
   }
 

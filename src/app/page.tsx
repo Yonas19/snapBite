@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Marketplace } from "@/components/marketplace";
 import { SiteNav } from "@/components/site-nav";
@@ -11,6 +12,24 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  let role: "customer" | "merchant" = "customer";
+  if (user) {
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profileError) {
+      console.error("Homepage profile lookup failed", {
+        code: profileError.code,
+        message: profileError.message,
+      });
+    } else if (profile?.role === "merchant") {
+      role = "merchant";
+      redirect("/dashboard");
+    }
+  }
+
   const { data: dbProducts, error: productsError } = await supabase
     .from("products")
     .select("*")
@@ -32,7 +51,7 @@ export default async function Home() {
 
   return (
     <>
-      <SiteNav user={user ? { email: user.email ?? "" } : null} />
+      <SiteNav user={user ? { email: user.email ?? "", role } : null} />
 
       <main className="shell">
         {/* Cute Fresh Hero Section */}

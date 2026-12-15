@@ -21,12 +21,55 @@ Fill `.env.local` with your **rotated** Supabase URL and anon key. Add the servi
 ## 3. Database
 In Supabase Dashboard → SQL Editor, run `supabase/schema.sql`.
 
-For an existing project where the schema was already applied, run this once to let the public marketplace read active listings (the existing RLS policy still controls which products are visible):
+For an existing project where the schema was already applied, run these grants once so the customer, merchant, and server-side workflows can access their tables (RLS policies still control row access):
 ```sql
+grant select on table public.profiles to authenticated;
 grant select on table public.products to anon, authenticated;
+grant select, insert on table public.products to authenticated;
+grant select, insert on table public.orders to authenticated;
+grant update (status) on table public.orders to authenticated;
+grant select, insert on table public.order_items to authenticated;
+grant select, insert on table public.donations to authenticated;
+grant select on table public.profiles, public.products, public.orders, public.order_items to service_role;
+grant update (telegram_chat_id) on table public.profiles to service_role;
+grant insert on table public.products to service_role;
+
+drop policy if exists "merchant manages own products" on public.products;
+drop policy if exists "merchant creates own products" on public.products;
+create policy "merchant creates own products" on public.products for insert to authenticated
+with check (
+  merchant_id = auth.uid()
+  and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'merchant')
+);
+
+drop policy if exists "customer creates own orders" on public.orders;
+create policy "customer creates own orders" on public.orders for insert to authenticated
+with check (
+  customer_id = auth.uid()
+  and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'customer')
+);
+
+drop policy if exists "merchant updates own orders" on public.orders;
+create policy "merchant updates own orders" on public.orders for update to authenticated
+using (
+  merchant_id = auth.uid()
+  and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'merchant')
+)
+with check (
+  merchant_id = auth.uid()
+  and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'merchant')
+);
+
+drop policy if exists "merchant creates donations" on public.donations;
+create policy "merchant creates donations" on public.donations for insert to authenticated
+with check (
+  merchant_id = auth.uid()
+  and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'merchant')
+);
 ```
 
 In Authentication → URL Configuration, set Site URL to `http://localhost:3000` and add your deployed URL later. For development, you may disable email confirmation; for production, keep it enabled and configure SMTP.
+In Database → Publications, enable Realtime for `orders` and `order_items` so merchant dashboards refresh when new orders arrive.
 
 ## 4. Telegram
 1. Create/regenerate a bot with BotFather.
