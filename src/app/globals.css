@@ -18,46 +18,48 @@
   --border: #e3ece4;
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background-color: var(--bg-cream);
-  background-image:
-    radial-gradient(620px circle at 6% 0%, rgba(200, 245, 104, 0.28), transparent 60%),
-    radial-gradient(540px circle at 96% 6%, rgba(255, 123, 84, 0.16), transparent 58%),
-    radial-gradient(500px circle at 50% 100%, rgba(226, 248, 234, 0.5), transparent 60%);
-  background-attachment: fixed;
-  color: var(--ink);
-  font-family: var(--font-sans), ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
-}
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg-cream);
+    background-image:
+      radial-gradient(620px circle at 6% 0%, rgba(200, 245, 104, 0.28), transparent 60%),
+      radial-gradient(540px circle at 96% 6%, rgba(255, 123, 84, 0.16), transparent 58%),
+      radial-gradient(500px circle at 50% 100%, rgba(226, 248, 234, 0.5), transparent 60%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-sans), ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  }
 
-h1,
-h2,
-h3,
-.font-display {
-  font-family: var(--font-display), var(--font-sans), ui-rounded, system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display), var(--font-sans), ui-rounded, system-ui, sans-serif;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .font-mono-code {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
 }
 
 .shell {
