@@ -67,6 +67,18 @@ export default function Login() {
 
     let destination = role === "merchant" ? "/dashboard" : "/";
     if (mode === "in") {
+      const { data: profile, error: profileError } = await s
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (profileError) {
+        setError("Could not load your account role. Please try again.");
+        setBusy(false);
+        return;
+      }
+
       if (role === "merchant") {
         const { data: updatedUser, error: roleUpdateError } =
           await s.auth.updateUser({ data: { role: "merchant" } });
@@ -80,22 +92,23 @@ export default function Login() {
           return;
         }
         destination = "/dashboard";
-      } else if (result.data.user?.user_metadata?.role === "merchant") {
-        destination = "/dashboard";
       } else {
-        const { data: profile, error: profileError } = await s
-          .from("profiles")
-          .select("role")
-          .eq("id", userId)
-          .maybeSingle();
+        if (profile?.role === "merchant") {
+          destination = "/dashboard";
+        } else {
+          const { data: updatedUser, error: roleUpdateError } =
+            await s.auth.updateUser({ data: { role: "customer" } });
 
-        if (profileError) {
-          setError("Could not load your account role. Please try again.");
-          setBusy(false);
-          return;
+          if (roleUpdateError || !updatedUser.user) {
+            setError(
+              roleUpdateError?.message ??
+                "Could not activate customer access. Please try signing in again."
+            );
+            setBusy(false);
+            return;
+          }
+          destination = "/";
         }
-
-        destination = profile?.role === "merchant" ? "/dashboard" : "/";
       }
     }
 
