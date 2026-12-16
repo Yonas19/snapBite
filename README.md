@@ -20,6 +20,12 @@ Fill `.env.local` with your **rotated** Supabase URL and anon key. Add the servi
 
 ## 3. Database
 In Supabase Dashboard → SQL Editor, run `supabase/schema.sql`.
+Then run `supabase/migrations/20261216_seed_merchant_demo_listings.sql`. This
+backfills two clearly labeled starter listings for each existing merchant and
+automatically adds them when future merchant profiles are created or promoted.
+The listings include local product images and can be reserved; merchants should
+confirm or replace the illustrative food, ingredient, price, quantity, and
+pickup details before fulfilling reservations.
 
 For an existing project where the schema was already applied, run these grants once so the customer, merchant, and server-side workflows can access their tables (RLS policies still control row access):
 ```sql
